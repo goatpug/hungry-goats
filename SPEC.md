@@ -358,10 +358,12 @@ Algorithm:
 - **Greedy bot v1:** at every tick where the track has room, look at every sendable goat (lane fronts and pen goats). For each, **clone the full sim state** (it's pure, so this is cheap) and simulate until that goat finishes or is full. Score = bites − 10 × (it would come back to a full pen). Send the best goat if its score > 0. Otherwise wait, unless waiting won't change anything (track empty), in which case send the lowest-risk goat.
 - **Bot v2 (stretch):** beam search or Monte Carlo rollouts over send decisions, to measure difficulty better.
 - **Difficulty report** per level: win/loss, peak pen, number of "wasted" sends (0 bites), total ticks. Print it as a table in `npm run levels:check`.
-- `tools/png2level.ts` (nice to have): takes a small pixel-art PNG, quantizes each pixel to the nearest food tint, treats transparent pixels as `.`, and outputs a level JSON stub with a generator block. This makes it fast to make lots of levels.
+- PNG and emoji tracing live in the Level Factory (§13.6).
 
-### 13.5 Level list (first 24)
+### 13.5 Hand-drawn level list (first 24)
 The flavor is half the fun. Every level gets a dumb name and a one-line caption on the win screen.
+
+These are the **hand-drawn** set. In the full game, levels 1–6 stay at the very start as the tutorial run. The rest get spread through the sequence as mechanic intros, "Hard Level!" spikes and milestones, with traced-emoji levels filling the gaps (§13.6). The numbers below are their order within the hand-drawn set, not their final positions.
 
 | # | Name | Size | Foods | New thing | Win caption |
 |---|---|---|---|---|---|
@@ -391,6 +393,116 @@ The flavor is half the fun. Every level gets a dumb name and a one-line caption 
 | 24 | Portrait of the Shepherd | 20×24 | 8 | Finale | "The shepherd has been eaten (the picture, the picture)." |
 
 Draw pictures that actually read as the named thing. Readability of the art matters more than hitting the exact sizes above.
+
+### 13.6 🏭 Level Factory (how we get to hundreds of levels)
+
+**The idea.** In this genre the picture is the expensive part. The goat roster can be generated (§13.3), and bots can playtest. So the factory mass-produces pictures, makes many roster variants of each, has the bot score them, lets a human approve the good ones, and slots them into a sawtooth difficulty curve.
+
+**Content mix and target**
+- **v1 target: about 200 levels.** Roughly 40 hand-drawn (the 24 above plus about 16 more spikes and milestones, drawn later) and about 160 traced from emoji.
+- **Hand-drawn** levels go wherever personality matters most: the tutorial run, mechanic intros, every "Hard Level!" spike, and every milestone (every 25th level).
+- **Traced emoji** levels make up the bulk. These are pictures made by shrinking a single big emoji (😍, 🦄, 📧, 🍔…) down to a small grid and recoloring every pixel with the nearest food. The goats eat a giant envelope made of olives and rice balls. This is correct and good.
+
+#### 13.6.1 Picture sources
+| Source | Where | Notes |
+|---|---|---|
+| **A. Hand-drawn** | `factory/hand/*.json` | ASCII grids like §13.1, written by Claude or Sharon. No tracing, so the art is exact. |
+| **B. Traced emoji** | the bundled emoji set | The main volume source. Use the same open emoji set the game renders with (§12): the maintained **Twemoji** fork (`jdecked/twemoji`). Pin an exact version and check its license file when installing. The graphics are CC-BY 4.0. |
+| **C. PNG folder** | `factory/png/*.png` | Sharon's own pixel art or CC0 art. Uses the same tracing pipeline as B. This replaces the standalone `png2level` tool in §13.4. |
+
+**Emoji selection**
+- Start from the full emoji list, then drop skin-tone and gender duplicates (keep one base version of each), keycaps, letters and symbols (🅰️ 🔤 ↗️ and the like), and anything in `factory/denylist.json`.
+- **Default denylist:** national and regional flags, and religious symbols. Goats eating those is a bad look. 🍆 and 🖕 are Sharon's call 😏
+- Food emoji are allowed **and encouraged** (goats eating a 🍔 made of strawberries and broccoli is the energy we want).
+
+#### 13.6.2 Tracing pipeline (`npm run factory:trace`)
+For each source picture and each candidate grid size in `[12, 14, 16, 18, 20]`:
+1. **Rasterize** the SVG with `@resvg/resvg-js` (Node, no browser needed) at `32 × gridSize` px.
+2. **Downsample** to the grid. For each cell, compute alpha coverage and the alpha-weighted average color in linear RGB. A cell is **filled** if coverage ≥ 0.5, otherwise it's `.`.
+3. **Quantize.** Convert each filled cell's color to **OKLab** and map it to the nearest food tint (§12) by OKLab distance.
+4. **Limit foods.** If the picture uses more foods than `maxFoods` (set by its difficulty band, roughly 3 early and up to 8 late), repeatedly merge the food with the fewest cells into its nearest used neighbor.
+5. **Cleanup (careful).** A single-cell island whose 8 neighbors are all a different food gets recolored to its majority neighbor, **but only** if that barely hurts fidelity (step 6). Eyes on small faces are often single cells, and they matter.
+6. **Readability metrics**, stored with the picture:
+   - `coverage`: filled cells ÷ total. Reject below 0.25 (too sparse, mostly fence).
+   - `fidelity`: mean OKLab distance between the quantized grid (drawn in food tints) and the downsampled original. Lower is better.
+   - `speckle`: fraction of cells in single-cell islands after cleanup.
+   - `foods`: number of distinct foods used.
+   - A combined `readability` score from these.
+7. Keep the **best one or two grid sizes** per picture, auto-reject anything below the readability threshold, and write `factory/pictures/<id>.json`.
+
+Traced levels contain no rocks, so §9.5 reachability is always satisfied.
+
+#### 13.6.3 Variants and bot scoring (`npm run factory:variants`)
+For each kept picture, **hand-drawn ones included**, generate about 12 roster variants by sweeping the generator settings (§13.3): seed × `inversion` × `penSlots` × `lanes` × `trackCap` × allowed mechanics.
+
+Each variant is scored by the bot:
+- **Greedy bot (§13.4) must win.** This is a hard requirement: no unwinnable levels, ever.
+- A **noisy bot** plays K = 50 times. It picks among candidate sends with softmax over their greedy scores, temperature τ, which roughly approximates an imperfect human. Record its `winRate`, mean `peakPen / penSlots`, and mean `wastedSends / totalSends`.
+- **Difficulty** (0–100): `100 × (0.60·(1 − winRate) + 0.25·peakPenRatio + 0.15·wastedRatio)`. The weights live in `factory/config.json`.
+- **Calibration:** these weights are a guess. The review page (§13.6.4) lets Sharon rate levels she has played (felt difficulty 1–5). After about 20 ratings, refit the weights so the score tracks how hard levels actually feel. Redo this whenever the curve feels off.
+
+Performance: the sim must be fast headless. Target at least 50 full bot playthroughs per second per core on a 16×16 board, and run the batch across cores with `worker_threads`. A batch of about 1,000 pictures × 12 variants × 51 runs should finish overnight at worst.
+
+Everything is **deterministic and cached by content hash** (source, settings, code version), so a rerun only redoes what changed.
+
+#### 13.6.4 Review page (`npm run factory:review`)
+A dev-only page (served by the Vite dev server and never shipped) that shows the candidates as a contact sheet:
+- Each card shows the original emoji, the traced level drawn with real food emoji tiles, the grid size, foods, all metrics, the difficulty score, and the suggested name and caption (editable inline).
+- Buttons: **Approve** · **Reject** · **Reroll** (new seed) · **Size ±** · **▶ Play** (opens it in the real game) · **Rate difficulty 1–5** (after playing).
+- Keyboard first, for speed: `A` approve, `X` reject, `Space` next, `P` play, `1`–`5` rate. The goal is about 5 seconds per card. Human review is the bottleneck of the factory, so make it fast and fun.
+- Decisions are saved through a tiny dev-server endpoint to `factory/decisions.json`. Commit that file, since it's the curation record.
+- Filters: by status, category, difficulty band, and size.
+
+#### 13.6.5 Names and captions
+Every level needs a dumb name and a win caption. **No generic templates in shipped levels.** Claude writes them in batches into `factory/captions.json`, keyed by emoji codepoint (or picture id), using the emoji's CLDR name as the starting point. Sharon approves or edits them on the review page. Examples:
+
+| Picture | Name | Caption |
+|---|---|---|
+| 📧 | You've Got Goats | "The goats ate your email. It was spam anyway." |
+| 🦄 | Unicorn, Formerly | "Magic tastes like blueberries, apparently." |
+| 😍 | Love at First Bite | "The face was in love. The goats were hungry. Nobody won." |
+| 🍔 | Burger Made of Fruit | "A burger made of fruit, eaten by goats. Nature is healing." |
+| 🧻 | Toilet Paper | "The goats have no comment." |
+
+If a caption is missing, `factory:assemble` uses a placeholder ("The goats ate the {name}.") and **prints a warning listing every placeholder**. It should block a release build, not a dev build.
+
+#### 13.6.6 Assembly and the difficulty curve (`npm run factory:assemble`)
+Builds `src/levels/order.json` from the approved pool, using a curve template in `factory/curve.json`:
+
+- **Sawtooth, 10-level cycle.** Bands by position in the cycle:
+  `[easy, easy, medium, easy, medium, medium, easy, medium, HARD, breather]`.
+  The base difficulty rises a little each cycle, so "easy" in cycle 15 is harder than "easy" in cycle 1.
+- **HARD slots** (position 9 of each cycle) get a "Hard Level!" banner. Use a hand-drawn level when one is available, otherwise the hardest approved traced variant in band.
+- **Milestones** (every 25th level) are always hand-drawn and get a bigger win celebration.
+- **Mechanic intros** are hand-drawn, easy, and come with their tutorial card (§9). For the next 5 levels after an intro, that mechanic appears only at low difficulty. No mechanic shows up before its intro.
+- **Variety rules:**
+  - Each picture is used at most once (it can come back only at a very different size, 100+ levels later).
+  - At most 2 levels in a row from the same emoji category (no 6 animals in a row).
+  - Don't put back-to-back levels whose dominant food is the same.
+  - Early levels prefer smaller grids.
+- Slotting is a constraint-satisfaction pass: greedy fill with backtracking is fine. If a slot can't be filled, print it as a gap ("need 3 more medium levels for cycle 12") so we know what to approve or draw next.
+
+**Output and ids**
+- Baked levels go to `src/levels/packs/pack-NN.json` in packs of 50, lazy-loaded with dynamic `import()` so the initial bundle stays small.
+- Ids are stable: `h-wedding-cake` for hand-drawn, `t-1f4e7-s16-v3` for traced (codepoint, size, variant).
+- **Progress is keyed by level id, not position.** Store the set of completed ids and their stars. The unlocked level is the first incomplete one in `order.json`. That way reordering or inserting levels later never wipes anyone's progress.
+
+#### 13.6.7 Factory module layout
+```
+factory/
+  config.json       # difficulty weights, thresholds, sizes, variants per picture
+  curve.json        # sawtooth template, milestone & intro positions
+  denylist.json
+  captions.json
+  decisions.json    # approve/reject/ratings: the curation record (committed)
+  hand/             # hand-drawn pictures
+  png/              # PNG source pictures
+  pictures/         # traced output (generated, gitignored)
+  cache/            # (gitignored)
+tools/factory/
+  trace.ts  variants.ts  assemble.ts  review-server.ts
+src/factory-review/ # dev-only review page
+```
 
 ---
 
@@ -482,7 +594,8 @@ src/
 tools/
   levels-check.ts # validate + bot-run every level, print difficulty table
   bake-levels.ts  # run generators, write baked rosters
-  png2level.ts
+  factory/        # Level Factory tools (§13.6.7)
+factory/          # Level Factory data (§13.6.7)
 tests/
 ```
 
@@ -494,7 +607,7 @@ tests/
 - **Replays:** record `{tick, action}[]`. The same level + the same replay must produce the same end state. Use this in tests and attach it to bug reports (a debug key copies the replay JSON).
 
 ### 15.4 Persistence
-`localStorage` key `hungry-goats:v1` → `{ unlockedLevel, stars: {levelId: n}, boosters: {...}, settings: {...} }`. Wrap every access in try/catch. The game must run fine if storage is missing or throws (private mode); it just won't remember progress.
+`localStorage` key `hungry-goats:v1` → `{ stars: {levelId: n}, boosters: {...}, settings: {...} }`. Wrap every access in try/catch. The game must run fine if storage is missing or throws (private mode); it just won't remember progress. A level counts as completed if it has a stars entry, and the unlocked level is derived from `order.json` (§13.6.6), never stored as a position.
 
 ---
 
@@ -529,7 +642,8 @@ tests/
 3. **M3 Content pipeline.** Depth calc, generator, greedy bot, `levels:check`, bake step. Ship levels 1–10.
 4. **M4 Mechanics.** Buddies, mystery, wrapped, cans/junkyard, rocks, stubborn, locked slots, each with its tutorial card. Remaining tests pass. Levels 11–24.
 5. **M5 Feel.** Juice (§14.4), ZzFX audio, Nap Meadow, goat names, title, level select, settings, persistence, boosters + stars.
-6. **M6 Polish.** Colorblind mode, reduced motion, keyboard, landscape layout, performance pass (a 20×24 board at 60 fps on a mid-range phone), credits.
+6. **M6 Level Factory.** Tracing, variants + noisy-bot scoring, review page, captions, curve assembly, level packs, id-keyed progress (§13.6). Hand Sharon a first review batch of about 100 traced candidates and stop there. Don't approve levels on her behalf.
+7. **M7 Polish.** Colorblind mode, reduced motion, keyboard, landscape layout, performance pass (a 20×24 board at 60 fps on a mid-range phone), credits (including emoji attribution, noting that traced pictures are modified Twemoji graphics, as CC-BY asks).
 
 At the end of each milestone: run the tests, run `levels:check`, and play at least one level by driving the browser if a browser tool is available.
 
