@@ -1,0 +1,6 @@
+{
+  "_readme": "Emoji never traced, by lowercase codepoint. The flags group and the symbols group are dropped wholesale in tools/factory/emoji.ts; these are the rest. `sharonsCall` entries are NOT denied: the review page flags them for Sharon to decide.",
+  "religious": ["1f6d0", "1f54b", "1f54c", "1f54d", "26ea", "1f6d5", "26e9", "1f4ff", "1fac6", "1faac", "1fa94", "1f54e", "1f52f", "1faaf", "1f549", "2721", "2638", "262f", "2626", "271d", "2628", "262a", "2627", "1f9d5", "1f473"],
+  "flags": ["1f3c1", "1f6a9", "1f38c", "1f3f4", "1f3f3", "1f5fe", "1f5fd"],
+  "sharonsCall": ["1f346", "1f595"]
+}

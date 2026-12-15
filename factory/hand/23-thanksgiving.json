@@ -1,0 +1,64 @@
+{
+  "id": "h-thanksgiving",
+  "set": 23,
+  "target": 62,
+  "pressure": { "toPen": 0.6, "tapperWins": 0.1 },
+  "name": "Thanksgiving",
+  "flavor": "Grandma is crying. The goats are not.",
+  "grid": [
+    ".......PBBBBG.......",
+    ".....PPPBBBBGGG.....",
+    "....PPPPBBBBGGGG....",
+    "...YYPPPBBBBGGGYY...",
+    "..YYYYPLLLLLLGYYYY..",
+    ".YYYYTLTNNNNTLTYYYY.",
+    ".OOYTTTNNNNNNTTTYOO.",
+    "OOOOYTTNXNNXNTTYOOOO",
+    "OOOYYTTNNYYNNTTYYOOO",
+    "ROOYTTNNNRNNNNTTYOOR",
+    "RRROTNNNNRNNNNNTORRR",
+    "RRRONNNNNNNNNNNNORRR",
+    "RRRONNNNNNNNNNNNORRR",
+    "RRRONNNNTTTTNNNNORRR",
+    "....NNNTTTTTTNNN....",
+    "....NNNTTTTTTNNN....",
+    ".....NNTTTTTTNN.....",
+    "......NNTTTTNN......",
+    "........NNNN........",
+    "......OOO..OOO......"
+  ],
+  "legend": {
+    "B": "blue",
+    "G": "green",
+    "L": "lime",
+    "N": "brown",
+    "O": "orange",
+    "P": "purple",
+    "R": "red",
+    "T": "tan",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 38199,
+    "lanes": 4,
+    "capacities": [10, 12, 15, 20],
+    "inversion": 0.8,
+    "noise": 0.3,
+    "groups": {
+      "count": 2,
+      "size": 2
+    },
+    "mystery": 3,
+    "stubborn": [
+      {
+        "sends": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "h-heart",
+  "set": 1,
+  "target": 2,
+  "name": "A Heart, Briefly 💚",
+  "flavor": "Love is fleeting. Apples, more so.",
+  "grid": [
+    ".AA...AA.",
+    "AAAA.AAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    ".AAAAAAA.",
+    "..AAAAA..",
+    "...AAA...",
+    "....A...."
+  ],
+  "legend": {
+    "A": "lime"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 4,
+  "direction": "cw",
+  "tickMs": 70,
+  "lanes": [
+    [
+      {
+        "food": "lime",
+        "appetite": 10
+      },
+      {
+        "food": "lime",
+        "appetite": 8
+      }
+    ],
+    [
+      {
+        "food": "lime",
+        "appetite": 10
+      },
+      {
+        "food": "lime",
+        "appetite": 8
+      }
+    ],
+    [
+      {
+        "food": "lime",
+        "appetite": 10
+      }
+    ]
+  ],
+  "generator": null
+}

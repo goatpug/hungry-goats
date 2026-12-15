@@ -1,0 +1,44 @@
+{
+  "id": "h-mushroom",
+  "set": 7,
+  "target": 12,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.8 },
+  "name": "Mushroom",
+  "flavor": "They were roommates.",
+  "grid": [
+    "....RRRR....",
+    "..RRRRRRWW..",
+    ".RRWWRRRWWR.",
+    ".RWWWWRRRRR.",
+    "RRRWWRRWWRRR",
+    "RRRRRRRWWRRR",
+    "NNNRRRRRRNNN",
+    ".NNNTTTTNNN.",
+    "...TTTTTN...",
+    "...TTTTTN...",
+    "..TTTTTTNN..",
+    "..TTTTTTNN.."
+  ],
+  "legend": {
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "W": "white"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 22876,
+    "lanes": 2,
+    "capacities": [5, 6, 8, 20, 25],
+    "inversion": 0.9,
+    "noise": 0.3,
+    "groups": {
+      "count": 2,
+      "size": 2
+    }
+  }
+}

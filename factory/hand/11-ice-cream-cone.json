@@ -1,0 +1,47 @@
+{
+  "id": "h-ice-cream-cone",
+  "set": 11,
+  "target": 12,
+  "pressure": { "toPen": 0.4, "tapperWins": 0.9 },
+  "name": "Ice Cream Cone",
+  "flavor": "Brain freeze. Goat freeze.",
+  "grid": [
+    "....RR....",
+    "....RR....",
+    "...KKKK...",
+    "..KKKKKK..",
+    "..KWKKKK..",
+    ".KKKKKKWK.",
+    ".KKKKKKKK.",
+    "..WWWWWW..",
+    ".WWWWWWWW.",
+    ".WWWWWWWW.",
+    "NWWNWWWNWN",
+    "tNttNttNtt",
+    ".ttNttNtt.",
+    ".tNttNttN.",
+    "..ttNttN..",
+    "..tNttNt..",
+    "...ttNt...",
+    "....tt...."
+  ],
+  "legend": {
+    "K": "pink",
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "W": "white"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 82294,
+    "lanes": 2,
+    "capacities": [8, 10, 12, 15],
+    "inversion": 0.6,
+    "noise": 0.3
+  }
+}

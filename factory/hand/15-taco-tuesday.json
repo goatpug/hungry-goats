@@ -1,0 +1,43 @@
+{
+  "id": "h-taco-tuesday",
+  "set": 15,
+  "target": 38,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.35 },
+  "name": "Taco Tuesday",
+  "flavor": "It was Wednesday.",
+  "grid": [
+    ".....LL..LL.....",
+    "...LLORLLORLL...",
+    "..LORLLRRLLROL..",
+    ".LLRNNLLNNRLLOL.",
+    ".YYNNNNNNNNNNYY.",
+    "YYYYNNNNNNNNYYYY",
+    "YYTYYYN%%NYYYTYY",
+    "YYYYYYYYYYYYYYYY",
+    "YTYYYTYYYYTYYYTY",
+    "TYYYYYYTYYYYYYYT",
+    "TTTYYYYYYYYYYTTT",
+    "%.TTTTTTTTTTTT.%"
+  ],
+  "legend": {
+    "L": "lime",
+    "N": "brown",
+    "O": "orange",
+    "R": "red",
+    "T": "tan",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 87912,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 6, 8, 10, 12, 15],
+    "inversion": 0.8,
+    "noise": 0.3,
+    "mystery": 3
+  }
+}

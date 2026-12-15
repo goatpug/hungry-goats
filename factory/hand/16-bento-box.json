@@ -1,0 +1,45 @@
+{
+  "id": "h-bento-box",
+  "set": 16,
+  "target": 14,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.7 },
+  "name": "Bento Box",
+  "flavor": "Rocks: uneaten. Pride: intact.",
+  "grid": [
+    "WWWWWWWWW#OOKOOKOO",
+    "WXWWWWWXW#OOKOOKOO",
+    "WWWWWWWWW#OOKOOKOO",
+    "WWWRRRWWW#OOKOOKOO",
+    "WWWRRRWWW#OOKOOKOO",
+    "WWWWWWWWW#########",
+    "WXWWWWWXW#YYXYYXYY",
+    "WWWWWWWWW#YYXYYXYY",
+    "##########YYXYYXYY",
+    "GGGGGGGGG#########",
+    "GOOGGOOGG#KKKKKKKK",
+    "GGGGGGGGG#KRRKKRRK",
+    "GGGOOGGOG#KKKRRKKK",
+    "GGGGGGGGG#KKKKKKKK"
+  ],
+  "legend": {
+    "G": "green",
+    "K": "pink",
+    "O": "orange",
+    "R": "red",
+    "W": "white",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 40697,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 15, 20],
+    "inversion": 0.6,
+    "noise": 0
+  }
+}

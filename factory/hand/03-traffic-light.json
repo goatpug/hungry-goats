@@ -1,0 +1,41 @@
+{
+  "id": "h-traffic-light",
+  "set": 3,
+  "target": 8,
+  "pressure": { "toPen": 0.4, "tapperWins": 1 },
+  "name": "Traffic Light",
+  "flavor": "The goats ran the light.",
+  "grid": [
+    ".RRRR.",
+    "RRRRRR",
+    "RRRRRR",
+    ".RRRR.",
+    "......",
+    ".YYYY.",
+    "YYYYYY",
+    "YYYYYY",
+    ".YYYY.",
+    "......",
+    ".GGGG.",
+    "GGGGGG",
+    "GGGGGG",
+    ".GGGG."
+  ],
+  "legend": {
+    "G": "green",
+    "R": "red",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 4,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 37360,
+    "lanes": 2,
+    "capacities": [3, 4, 5, 6, 8, 10, 12, 15],
+    "inversion": 0.7,
+    "noise": 0.15
+  }
+}

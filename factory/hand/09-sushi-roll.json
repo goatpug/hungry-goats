@@ -1,0 +1,44 @@
+{
+  "id": "h-sushi-roll",
+  "set": 9,
+  "target": 12,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.75 },
+  "name": "Sushi Roll",
+  "flavor": "Raw. Like the goats' emotions.",
+  "grid": [
+    "....XXXXXX....",
+    "...XXXWWXXX...",
+    "..XXWWWWWWXX..",
+    ".XXWWWWWWWWXX.",
+    "XXWWWOOOOWWWXX",
+    "XXWWOYYGGGWWXX",
+    "XWWWOYOGGGWWWX",
+    "XWWWOOOGGGWWWX",
+    "XXWWOOOGGGWWXX",
+    "XXWWWOOOOWWWXX",
+    ".XXWWWWWWWWXX.",
+    "..XXWWWWWWXX..",
+    "...XXXWWXXX...",
+    "....XXXXXX...."
+  ],
+  "legend": {
+    "G": "green",
+    "O": "orange",
+    "W": "white",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 63560,
+    "lanes": 3,
+    "capacities": [6, 8, 10],
+    "inversion": 0.4,
+    "noise": 0.3,
+    "mystery": 3
+  }
+}

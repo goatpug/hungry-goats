@@ -1,0 +1,42 @@
+{
+  "name": "hungry-goats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@twemoji/api": "https://codeload.github.com/jdecked/twemoji/tar.gz/b6b55fef1e8636b540a6d016a4729ca8cdf2e60b",
+    "@types/node": "22.20.7",
+    "emojibase-data": "17.0.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/chango": "5.3.0",
+    "zzfx": "1.4.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run levels:release && tsc --noEmit && vite build",
+    "build:dev": "tsx tools/factory/assemble.ts && vite build",
+    "build:single": "npm run levels:release && tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "levels:bake": "tsx tools/factory/assemble.ts",
+    "levels:release": "tsx tools/factory/assemble.ts --release",
+    "levels:check": "tsx tools/levels-check.ts",
+    "levels:tune": "tsx tools/tune-levels.ts",
+    "factory:trace": "tsx tools/factory/trace.ts",
+    "factory:variants": "tsx tools/factory/variants.ts",
+    "factory:review": "tsx tools/factory/review.ts",
+    "factory:assemble": "tsx tools/factory/assemble.ts",
+    "factory:calibrate": "tsx tools/factory/calibrate.ts"
+  }
+}

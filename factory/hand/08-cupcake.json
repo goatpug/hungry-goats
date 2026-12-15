@@ -1,0 +1,47 @@
+{
+  "id": "h-cupcake",
+  "set": 8,
+  "target": 32,
+  "pressure": { "toPen": 0.6, "tapperWins": 0.6 },
+  "name": "Cupcake",
+  "flavor": "Happy birthday to nobody.",
+  "grid": [
+    ".....RR.....",
+    "....RRRR....",
+    ".....RR.....",
+    "....KKKK....",
+    "...KKWKKK...",
+    "..KKKKKKWK..",
+    "..KWKKKKKK..",
+    ".KKKKKWKKKK.",
+    "KKKWKKKKKWKK",
+    "KKKKKKKKKKKK",
+    ".NTTNTTNTTN.",
+    ".NTTNTTNTTN.",
+    "..NTNTTNTN..",
+    "..NTNTTNTN.."
+  ],
+  "legend": {
+    "K": "pink",
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "W": "white"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 4,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 47978,
+    "lanes": 2,
+    "capacities": [3, 4, 20, 25, 30],
+    "inversion": 0.8,
+    "noise": 0.3,
+    "groups": {
+      "count": 2,
+      "size": 2
+    }
+  }
+}

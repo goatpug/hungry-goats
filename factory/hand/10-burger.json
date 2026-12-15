@@ -1,0 +1,49 @@
+{
+  "id": "h-burger",
+  "set": 10,
+  "target": 38,
+  "pressure": { "toPen": 0.5, "tapperWins": 0.4 },
+  "name": "The Burger",
+  "flavor": "Hold the goats.",
+  "grid": [
+    "....TTTTTTTT....",
+    "..TTTWTTTTWTTT..",
+    ".TTTTTTWTTTTTTT.",
+    "TTWTTTTTTTTWTTTT",
+    "TTTTTTTTTTTTTTTT",
+    "LLLLLLLLLLLLLLLL",
+    ".LLRRRRLLRRRRLL.",
+    "YYYYYYYYYYYYYYYY",
+    "NYYNNNYYNNNYYNNN",
+    "NNYNNNNNNNNYNNNN",
+    "NNNNNNNNNNNNNNNN",
+    ".TTTTTTTTTTTTTT.",
+    ".TTTTTTTTTTTTTT.",
+    "..TTTTTTTTTTTT.."
+  ],
+  "legend": {
+    "L": "lime",
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 77850,
+    "lanes": 3,
+    "capacities": [5, 6, 8, 20, 25],
+    "inversion": 0.6,
+    "noise": 0,
+    "groups": {
+      "count": 2,
+      "size": 2
+    },
+    "mystery": 2
+  }
+}

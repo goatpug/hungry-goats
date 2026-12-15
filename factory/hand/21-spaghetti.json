@@ -1,0 +1,45 @@
+{
+  "id": "h-spaghetti",
+  "set": 21,
+  "target": 18,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.65 },
+  "name": "Spaghetti",
+  "flavor": "The goats went the other way. For drama.",
+  "grid": [
+    ".......BBBBBB.......",
+    "....BBBWWWWWWBBB....",
+    "...BWWWYYYYYYWWWB...",
+    "..BWWYYYYYYYYYYWWB..",
+    ".BWWYRYRRRRRRYYYWWB.",
+    ".BWYYYRNNRRNNNYYYWB.",
+    "BWWYYRRNNYRNNNRYYWWB",
+    "BWYYYRYNNRRRRYRYYYWB",
+    "BWYYYRRYYNNRRRRYYYWB",
+    "BWWYYYRRRNNNYRYYYWWB",
+    ".BWYYYYYRRNRYYYYYWB.",
+    ".BWWRYYYYYYYYYYRWWB.",
+    "..BWWYYYYYYYYYRWWB..",
+    "...BWWWYYYYYYWWWB...",
+    "....BBBWWWWWWBBB....",
+    ".......BBBBBB......."
+  ],
+  "legend": {
+    "B": "blue",
+    "N": "brown",
+    "R": "red",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "ccw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 18938,
+    "lanes": 3,
+    "capacities": [5, 6, 8, 20, 25],
+    "inversion": 0.4,
+    "noise": 0.3
+  }
+}

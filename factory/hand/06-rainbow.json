@@ -1,0 +1,40 @@
+{
+  "id": "h-rainbow",
+  "set": 6,
+  "target": 16,
+  "pressure": { "toPen": 0.4, "tapperWins": 0.7 },
+  "name": "Rainbow",
+  "flavor": "The goats tasted the rainbow. Legally distinct.",
+  "grid": [
+    "....RRRRRRRR....",
+    "..RROOOOOOOORR..",
+    ".ROOYYYYYYYYOOR.",
+    "ROOYYGGGGGGYYOOR",
+    "ROYYGGBBBBGGYYOR",
+    "ROYGGBBPPBBGGYOR",
+    ".WWGBBP..PBBGWW.",
+    "WWWWBP....PBWWWW",
+    "WWWWW......WWWWW"
+  ],
+  "legend": {
+    "B": "blue",
+    "G": "green",
+    "O": "orange",
+    "P": "purple",
+    "R": "red",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 6956,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 15, 20],
+    "inversion": 0.6,
+    "noise": 0.08
+  }
+}

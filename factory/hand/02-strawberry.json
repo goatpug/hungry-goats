@@ -1,0 +1,37 @@
+{
+  "id": "h-strawberry",
+  "set": 2,
+  "target": 6,
+  "pressure": { "toPen": 0.4, "tapperWins": 1 },
+  "name": "Strawberry (Lemon-Seeded)",
+  "flavor": "Botanists are concerned.",
+  "grid": [
+    "...GGGG...",
+    "..GGGGGG..",
+    ".RRRGGRRR.",
+    "RRYRRRRYRR",
+    "RRRRRYRRRR",
+    "RYRRRRRRYR",
+    ".RRRYRRRR.",
+    "..RRRRYR..",
+    "...RRRR...",
+    "....RR...."
+  ],
+  "legend": {
+    "G": "green",
+    "R": "red",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 23830,
+    "lanes": 2,
+    "capacities": [3, 4, 20, 25, 30],
+    "inversion": 1,
+    "noise": 0.3
+  }
+}

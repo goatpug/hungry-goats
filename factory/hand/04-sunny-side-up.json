@@ -1,0 +1,38 @@
+{
+  "id": "h-sunny-side-up",
+  "set": 4,
+  "target": 12,
+  "pressure": { "toPen": 0.35, "tapperWins": 0.85 },
+  "name": "Sunny Side Up",
+  "flavor": "Breakfast is ruined. Goats are thriving.",
+  "grid": [
+    "...WWWW.....",
+    "..WWWWWWW...",
+    ".WWWWWWWWW..",
+    ".WWWYYYWWWW.",
+    "WWWYYYYYWWWW",
+    "WWWYYYYYWWWW",
+    "WWWYYYYYWWW.",
+    ".WWWYYYWWWW.",
+    ".WWWWWWWWWWW",
+    "..WWWWWWWWWW",
+    "...WWWWWWWW.",
+    "......WWW..."
+  ],
+  "legend": {
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 4,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 26446,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 6, 8],
+    "inversion": 0.8,
+    "noise": 0.08
+  }
+}

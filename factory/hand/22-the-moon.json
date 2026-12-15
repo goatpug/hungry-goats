@@ -1,0 +1,46 @@
+{
+  "id": "h-the-moon",
+  "set": 22,
+  "target": 42,
+  "pressure": { "toPen": 0.35, "tapperWins": 0.55 },
+  "name": "The Moon (Cheese)",
+  "flavor": "Science was wrong. It was cheese.",
+  "grid": [
+    "......YYYY........",
+    "....YYYYY.........",
+    "...YYWWY..........",
+    "..YWWYWY..........",
+    ".YYOOYY...........",
+    ".YOOOOY...........",
+    "TTOOOOY...........",
+    "TTYOOYY...........",
+    "TTYYYYYY..........",
+    "TTYYOYYY..........",
+    "TTYOOOYYY.........",
+    "TTYOOOOYYY.......T",
+    ".TTOOOYYYYYY...YY.",
+    ".TTTYYYYOOOYYYYYT.",
+    "..TTTYYYOOOYOOYT..",
+    "...TTTYYYYYYYTT...",
+    "....TTTTTTTTTT....",
+    "......TTTTTT......"
+  ],
+  "legend": {
+    "O": "orange",
+    "T": "tan",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 73745,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 6, 8],
+    "inversion": 1,
+    "noise": 0.08
+  }
+}

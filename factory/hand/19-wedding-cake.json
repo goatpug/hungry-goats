@@ -1,0 +1,60 @@
+{
+  "id": "h-wedding-cake",
+  "set": 19,
+  "target": 50,
+  "pressure": { "toPen": 0.55, "tapperWins": 0.35 },
+  "name": "Wedding Cake",
+  "flavor": "The bride is furious.",
+  "grid": [
+    ".....KK..XX.....",
+    "....WKK..KK.....",
+    "....WWW..XX.....",
+    "...WWWWW.XX.....",
+    "....RRKKKKRR....",
+    "....WWWWWWWW....",
+    "....WWWWWWWW....",
+    "....KKWKKWKK....",
+    "..RRWWWWWWWWRR..",
+    "..RGKKKKKKKKGR..",
+    "..WWWWWWWWWWWW..",
+    "..WWWWWWWWWWWW..",
+    "..KKWWKKKKWWKK..",
+    "RG.WWWWWWWWWW.GR",
+    "RGKKKKKKKKKKKKGR",
+    "WWWWWWrrrrWWWWWW",
+    "WWWWWWrrrrWWWWWW",
+    "KKWWKKKKKKKKWWKK",
+    "YYYYYYYYYYYYYYYY",
+    "%%.##########.%%"
+  ],
+  "legend": {
+    "G": "green",
+    "K": "pink",
+    "R": "red",
+    "W": "white",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 39124,
+    "lanes": 2,
+    "capacities": [15, 20, 25, 30],
+    "inversion": 0.8,
+    "noise": 0.3,
+    "groups": {
+      "count": 2,
+      "size": 2
+    },
+    "mystery": 2,
+    "stubborn": [
+      {
+        "sends": 4
+      }
+    ]
+  }
+}

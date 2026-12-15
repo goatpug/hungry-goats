@@ -1,0 +1,38 @@
+{
+  "id": "h-watermelon",
+  "set": 5,
+  "target": 14,
+  "pressure": { "toPen": 0.4, "tapperWins": 0.85 },
+  "name": "Watermelon Wedge",
+  "flavor": "Seeds spat with great force.",
+  "grid": [
+    "GL..........LG",
+    "GLLRRRRRRRRLLG",
+    "GLLRRXRRXRRLLG",
+    "GLLRRRRRRRRLLG",
+    "GGLLRXRRXRLLGG",
+    ".GLLRRRRRRLLG.",
+    ".GGLLRRXRLLGG.",
+    "..GGLLRRLLGG..",
+    "...GGLLLLGG...",
+    ".....GGGG....."
+  ],
+  "legend": {
+    "G": "green",
+    "L": "lime",
+    "R": "red",
+    "X": "black"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 71980,
+    "lanes": 2,
+    "capacities": [6, 8, 10],
+    "inversion": 0.7,
+    "noise": 0
+  }
+}

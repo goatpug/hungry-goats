@@ -1,0 +1,44 @@
+{
+  "id": "h-picnic-blanket",
+  "set": 14,
+  "target": 14,
+  "pressure": { "toPen": 0.4, "tapperWins": 0.8 },
+  "name": "Picnic Blanket",
+  "flavor": "Someone littered. The goats handled it.",
+  "grid": [
+    "T.T.T.T.T.T.T.T.",
+    "WWWWKKKKWWWWKKKK",
+    "WWWWKKKKWWWW%KKK",
+    "WW%%KKKKWWWWKKKK",
+    "WWWWKKKKWWWWKKKK",
+    "KKKKRRRRKK%KRRRR",
+    "KKKKRRRRKKKKRRRR",
+    "KKKKRRRRKKKKRRRR",
+    "KKKKRRRR%KKKRRRR",
+    "W%WWKKKK%WWWKKKK",
+    "WWWWKKKKWWWWKKKK",
+    "WWWWKKKKWWWWK%%K",
+    "WWWWK%KKWWWWKKKK",
+    "KKKKRRRRKKKKRRRR",
+    "%KKKRRRRKKKKRRR%",
+    ".T.T.T.T.T.T.T.T"
+  ],
+  "legend": {
+    "K": "pink",
+    "R": "red",
+    "T": "tan",
+    "W": "white"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 94362,
+    "lanes": 3,
+    "capacities": [5, 6, 8, 20, 25],
+    "inversion": 0.6,
+    "noise": 0.3
+  }
+}

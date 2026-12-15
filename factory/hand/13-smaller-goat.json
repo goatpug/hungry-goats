@@ -1,0 +1,47 @@
+{
+  "id": "h-smaller-goat",
+  "set": 13,
+  "target": 10,
+  "pressure": { "toPen": 0.3, "tapperWins": 0.75 },
+  "name": "A Smaller Goat",
+  "flavor": "The goats ate a goat. Don't think about it.",
+  "grid": [
+    "...NN..NN.........",
+    "....NN..NN........",
+    "....NN..NN........",
+    "...WWWWWWW........",
+    "..WWWWNNWNNN......",
+    ".WWXXWNNWWN.....NN",
+    "WWWXXWWWWW.....NN.",
+    "XXWWWWWWW......WW.",
+    "XWWWWRRRRWWNNNWWW.",
+    ".WWWRRRRWWNNNNNWW.",
+    "..NNWYYWWWNNNNWWW.",
+    "..NNYYYYWWWNNWWNN.",
+    "...YYYYYYWWWWWNNN.",
+    ".....XXWWNNWWWWNN.",
+    ".....WWWNNNNWWWWW.",
+    ".....WW.WN..WW.NW.",
+    ".....WW.WW..WW.WW.",
+    ".....XX.XX..XX.XX."
+  ],
+  "legend": {
+    "N": "brown",
+    "R": "red",
+    "W": "white",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 90140,
+    "lanes": 3,
+    "capacities": [3, 4, 5, 6, 8],
+    "inversion": 0.6,
+    "noise": 0.3
+  }
+}

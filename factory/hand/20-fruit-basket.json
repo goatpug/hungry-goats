@@ -1,0 +1,51 @@
+{
+  "id": "h-fruit-basket",
+  "set": 20,
+  "target": 16,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.65 },
+  "name": "Fruit Basket",
+  "flavor": "The basket was also eaten.",
+  "grid": [
+    ".......TTTT.......",
+    ".....TTTTTTTT.....",
+    "...TTT......TTT...",
+    "..TT....GGYY..TT..",
+    "..TTKKKLLL.YY.TT..",
+    ".TT.KKKLLLL.Y..TT.",
+    ".T.GKKKLLLLYYGG.T.",
+    "..OOOOLLLLLYYRRR..",
+    "..OOOOLLPPPRRRRRR.",
+    "..OOOOOPPPPPPRRRR.",
+    "..OOOOPPPPPPPRRR..",
+    ".NNNNNNNNNNNNNNNN.",
+    "..TTTTNNTTTTNNTT..",
+    "..TTNNTTTTNNTTTT..",
+    "...NTTTTNNTTTTN...",
+    "...TTTNNTTTTNNT...",
+    "....NNTTTTNNTT....",
+    "....TTTTNNTTTT...."
+  ],
+  "legend": {
+    "G": "green",
+    "K": "pink",
+    "L": "lime",
+    "N": "brown",
+    "O": "orange",
+    "P": "purple",
+    "R": "red",
+    "T": "tan",
+    "Y": "yellow"
+  },
+  "penSlots": 6,
+  "lockedPenSlots": 2,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 69293,
+    "lanes": 3,
+    "capacities": [3, 4, 20, 25, 30],
+    "inversion": 0.4,
+    "noise": 0.3
+  }
+}

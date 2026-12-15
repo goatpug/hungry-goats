@@ -1,0 +1,66 @@
+{
+  "id": "h-portrait-of-the-shepherd",
+  "set": 24,
+  "target": 58,
+  "pressure": { "toPen": 0.45, "tapperWins": 0.1 },
+  "name": "Portrait of the Shepherd",
+  "flavor": "The shepherd has been eaten (the picture, the picture).",
+  "grid": [
+    "......TTTTTTTT......",
+    ".....TTTTTTTTTT.....",
+    ".....TTTTTTTTTT..YY.",
+    "....TTTTTTTTTTTTYYYY",
+    "....NNNNNNNNNNNNY..Y",
+    ".TTTTTTTTTTTTTTTT..Y",
+    "..TTTTTTTTTTTTTT..YY",
+    "...NNKKKKKKKKNN..YY.",
+    "...NNKKKKKKKKNN..Y..",
+    "..NNKKNNKKNNKKNN.Y..",
+    "..NNKKGXKKXGKKNN.Y..",
+    "..NNKKKKKKKKKKNN.Y..",
+    "..NNKKKKKNKKKKNN.Y..",
+    "..NNKKKKKKKKKKNN.Y..",
+    "..NNNKKRKKKRKNNN.Y..",
+    "...NNKKKRRRKKNN..Y..",
+    "..NNN.KKKKKKK.NN.Y..",
+    "......RRKKKKRR...Y..",
+    "...BBBRRRRRRRRBBBY..",
+    "..BBBBBBRRRRBBBBBY..",
+    ".BBBBBBBBRRBBBBBBY..",
+    ".BBBBBBBBBBBBBBBKKK.",
+    "BBBBBBBBBBBBBBBBKKK.",
+    "BBBBBBBBBBBBBBBBBY.."
+  ],
+  "legend": {
+    "B": "blue",
+    "G": "green",
+    "K": "pink",
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 1,
+  "trackCap": 4,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 88020,
+    "lanes": 4,
+    "capacities": [3, 4, 5, 15, 20],
+    "inversion": 0.6,
+    "noise": 0.3,
+    "groups": {
+      "count": 3,
+      "size": 2
+    },
+    "mystery": 3,
+    "stubborn": [
+      {
+        "sends": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "h-donut",
+  "set": 17,
+  "target": 46,
+  "pressure": { "toPen": 0.5, "tapperWins": 0.25 },
+  "name": "Donut",
+  "flavor": "They ate around the hole. Respect.",
+  "grid": [
+    ".....TTTTTT.....",
+    "...TTTKKKKTTT...",
+    "..TTKKKYYKKKTT..",
+    ".TTKKYKKKKKBKTT.",
+    ".TKKKKKKKKKKKKT.",
+    "TTKBBKKTTKKKKKTT",
+    "TKKKKK####KKKYKT",
+    "TKKKKT####TKKKKT",
+    "TKYKKT####TKBKKT",
+    "TTKYKK####KKBKTT",
+    "TTKKKKKTTKKKKKTT",
+    ".TTKKKKKKKKKKTT.",
+    ".TTKKBKKYKBKKTT.",
+    "..TTKKKKKKKTTT..",
+    "...TTTTTKTTTT...",
+    ".....TTTTTT....."
+  ],
+  "legend": {
+    "B": "blue",
+    "K": "pink",
+    "T": "tan",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 23982,
+    "lanes": 3,
+    "capacities": [8, 10, 12, 15],
+    "inversion": 0.6,
+    "noise": 0.15
+  }
+}

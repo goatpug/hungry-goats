@@ -1,0 +1,54 @@
+{
+  "id": "h-lighthouse-of-cheese",
+  "set": 18,
+  "target": 15,
+  "pressure": { "toPen": 0.4, "tapperWins": 0.9 },
+  "name": "Lighthouse of Cheese",
+  "flavor": "Ships are now crashing. Delicious.",
+  "grid": [
+    "....RR....",
+    "...RRRR...",
+    "..RRRRRR..",
+    ".RRRRRRRR.",
+    "..WWOOWW..",
+    "..WWOOWW..",
+    ".OOOOOOOO.",
+    "..YYYYYY..",
+    "..YOOYYY..",
+    "..YOOYYY..",
+    "..YYYYOY..",
+    "..YYYYYY..",
+    ".YYYOOYYY.",
+    ".YOYOOYYY.",
+    ".YYYYYYOY.",
+    "YYYYRRYYOY",
+    "YYOYRRYYYY",
+    "YYYYRRYYYY",
+    "BBWBBBBWBB",
+    "BBBBWBBBBB"
+  ],
+  "legend": {
+    "B": "blue",
+    "O": "orange",
+    "R": "red",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "penSlots": 4,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 36837,
+    "lanes": 2,
+    "capacities": [5, 6, 8, 20, 25],
+    "inversion": 0.7,
+    "noise": 0.08,
+    "stubborn": [
+      {
+        "sends": 3
+      }
+    ]
+  }
+}

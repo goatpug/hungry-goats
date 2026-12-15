@@ -1,0 +1,50 @@
+{
+  "id": "h-pizza-slice",
+  "set": 12,
+  "target": 45,
+  "pressure": { "toPen": 0.6, "tapperWins": 0.3 },
+  "name": "Pizza Slice",
+  "flavor": "No pineapple. The goats checked.",
+  "grid": [
+    "..TTTTTTTTTTTT..",
+    "TTTTTTTTTTTTTTTT",
+    "NNNNNNNNNNNNNNNN",
+    "TYYYYYYYYYYYYYYT",
+    ".TYrrYYGYYrrYXT.",
+    "..TrrYYGYYrrYT..",
+    "..TYYYYYYYYYYT..",
+    "...TYYXYYYYXT...",
+    "...TGYYrrYYYT...",
+    "....TYYrrYYT....",
+    "....TYYYYYYT....",
+    ".....rYYYGT.....",
+    "......TXYT......",
+    "......TYYT......",
+    ".......TT.......",
+    ".......TT......."
+  ],
+  "legend": {
+    "G": "green",
+    "N": "brown",
+    "R": "red",
+    "T": "tan",
+    "X": "black",
+    "Y": "yellow"
+  },
+  "penSlots": 5,
+  "lockedPenSlots": 0,
+  "trackCap": 5,
+  "direction": "cw",
+  "tickMs": 70,
+  "generator": {
+    "seed": 95795,
+    "lanes": 3,
+    "capacities": [3, 4, 20, 25, 30],
+    "inversion": 0.9,
+    "noise": 0.08,
+    "groups": {
+      "count": 2,
+      "size": 2
+    }
+  }
+}
