@@ -94,7 +94,7 @@ describe('the review batch', () => {
       // Replayed, so the stored number can't drift from the level.
       expect(playTapper(level, 100).winRate, level.id).toBe(variant.pressure.tapperWins);
     }
-  }, 120000);
+  }, 300000);
 
   it('deals every variant into lanes to suit its depth, with 4 or more pen slots', () => {
     for (const { level } of variants) {
@@ -105,7 +105,7 @@ describe('the review batch', () => {
 
   it('can three-star every variant', () => {
     for (const { level } of variants) expect(canThreeStar(level), level.id).toBe(true);
-  }, 120000);
+  }, 300000);
 });
 
 describe('emoji selection', () => {

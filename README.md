@@ -13,6 +13,8 @@ npm run build         # static site in dist/
 npm run build:single  # the whole game as dist-single/index.html
 ```
 
+Every push to `master` that passes the tests goes live at https://goatpug.github.io/hungry-goats/.
+
 Tap the front goat of a line, or any goat in the pen. Long-press or hover for its name.
 
 | Key | Does |
