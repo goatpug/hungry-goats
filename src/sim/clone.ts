@@ -9,6 +9,7 @@ export function cloneState(s: GameState): GameState {
     lossReason: s.lossReason,
     overflow: s.overflow,
     resume: s.resume,
+    rush: s.rush,
     cells: s.cells.slice(),
     exposed: s.exposed.slice(),
     left: s.left.slice(),

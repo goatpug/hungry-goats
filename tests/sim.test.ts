@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY, ROCK, dietCode } from '../src/sim/foods';
 import { applyAction, createState, runReplay, starsFor, stateHash, step } from '../src/sim/sim';
 import { buildTrack } from '../src/sim/track';
-import type { SimEvent } from '../src/sim/types';
+import type { Level, SimEvent } from '../src/sim/types';
 import { Where } from '../src/sim/types';
 import { bites, blue, junk, level, red, send, start, ticks, walkTo, yellow } from './helpers';
 
@@ -72,7 +72,7 @@ describe('§16 acceptance', () => {
   });
 
   it('5. appetite 0 leaves the same tick and frees capacity', () => {
-    const s = start(['RRR', 'RRR'], [[red(2), red(4)]], { trackCap: 1 });
+    const s = start(['RRR', 'RRR'], [[red(2), red(3), red(1)]], { trackCap: 1 });
     send(s, 0);
     ticks(s, 1);
     expect(applyAction(s, { type: 'send', goat: 1 }).ok).toBe(false);
@@ -262,6 +262,47 @@ describe('§16 acceptance', () => {
     };
     expect(stateHash(runReplay(lvl, replay))).toBe(stateHash(runReplay(lvl, replay)));
     expect(stateHash(runReplay(lvl, replay))).not.toBe(stateHash(createState(lvl)));
+  });
+});
+
+describe('§8.4 the rush', () => {
+  // Two on the track at most, so the rush is due once two goats are left.
+  const make = (extra: Partial<Level> = {}) =>
+    start(['YYY', 'YRY', 'YYY'], [[yellow(4), red(1, { mystery: true, stubborn: 9 })], [yellow(2)], [yellow(2)]], { trackCap: 2, ...extra });
+
+  it('starts when everybody left fits on the track, and pulls them all on', () => {
+    const s = make();
+    send(s, 2);
+    expect(ofType(ticks(s, 1), 'RushStarted')).toHaveLength(0);
+    send(s, 3);
+    const events: SimEvent[] = [];
+    while (!s.rush && s.tick < 200) events.push(...step(s));
+    expect(ofType(events, 'RushStarted')).toHaveLength(1);
+    expect(s.lanes.flat()).toEqual([]);
+    expect(s.revealed[1]).toBe(1);
+    expect(s.track.length + s.pending.length).toBe(2);
+  });
+
+  it('never ends a lap, takes no orders and always wins', () => {
+    const s = make({ penSlots: 1 });
+    send(s, 2);
+    ticks(s, 1);
+    send(s, 3);
+    while (!s.rush && s.tick < 200) step(s);
+    for (const action of [{ type: 'extraSlot' }, { type: 'bomb', cell: 4 }, { type: 'whistle', goat: 0 }] as const) {
+      expect(applyAction(s, action)).toEqual({ ok: false, reason: 'rush' });
+    }
+    const events = ticks(s, 200);
+    expect(ofType(events, 'GoatToPen')).toEqual([]);
+    expect(s.status).toBe('won');
+    expect(s.boostersUsed).toBe(0);
+  });
+
+  it('leaves small rosters alone', () => {
+    const s = start(['YYY', 'YRY', 'YYY'], [[yellow(8), red(1)]], { trackCap: 2 });
+    send(s, 0);
+    ticks(s, 5);
+    expect(s.rush).toBe(false);
   });
 });
 

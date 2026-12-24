@@ -2,7 +2,7 @@ import { CAN, baseCode, cellUnits, dietCode, isEdible } from './foods';
 import { parseGrid } from './grid';
 import { pickNames } from './names';
 import { hashString } from './rng';
-import { biteTarget, eatUnit, firstSolid, freeSlots, hasRoom, isStalled, sendBlocker, unitFull } from './rules';
+import { biteTarget, eatUnit, firstSolid, freeSlots, hasRoom, isStalled, rushDue, sendBlocker, unitFull } from './rules';
 import { buildTrack } from './track';
 import type { Action, ActionResult, GameState, Goat, LaneGoat, Level, LevelDef, Replay, SimEvent } from './types';
 import { Where } from './types';
@@ -74,6 +74,7 @@ export function createState(level: Level): GameState {
     lossReason: null,
     overflow: -1,
     resume: false,
+    rush: false,
     cells,
     exposed: Int16Array.from(track.stations, (station) => firstSolid(cells, station.line)),
     left,
@@ -228,6 +229,36 @@ function settleWin(s: GameState, out: Sink): void {
   out?.push({ type: 'Won' });
 }
 
+/**
+ * §8.4: everybody still waiting boards at once. From here laps never end, so nobody can
+ * reach the pen and the level can't be lost.
+ */
+function settleRush(s: GameState, out: Sink): void {
+  if (s.status !== 'playing' || !rushDue(s)) return;
+  s.rush = true;
+  out?.push({ type: 'RushStarted' });
+  for (const goat of s.def.goats) {
+    const from = s.where[goat.id] as Where;
+    if (goat.unit[0] !== goat.id || (from !== Where.Lane && from !== Where.Pen)) continue;
+    board(s, goat.unit, from, out);
+  }
+}
+
+/**
+ * Laps don't end in the rush, so somebody may be coming round as the next goat steps on.
+ * A unit waits for a gap that fits all of it. Once it has started, it keeps going.
+ */
+function canEnter(s: GameState): boolean {
+  if (!s.rush) return true;
+  const id = s.pending[0]!;
+  const { unit } = s.def.goats[id]!;
+  if (unit[0] !== id) return true;
+  return s.track.every((other) => {
+    const at = s.progress[other]!;
+    return at > 0 && at <= s.def.track.length - unit.length;
+  });
+}
+
 function lose(s: GameState, reason: 'penOverflow' | 'stall', out: Sink): void {
   s.status = 'lost';
   s.lossReason = reason;
@@ -254,11 +285,15 @@ export function advance(s: GameState, out: Sink): void {
     s.resume = false; // this tick already moved and resolved its lap
   } else {
     // 2. Move.
-    for (let i = 0; i < s.track.length; i++) s.progress[s.track[i]!]!++;
+    const { length } = s.def.track;
+    for (const id of s.track) {
+      s.progress[id]!++;
+      if (s.rush && s.progress[id]! >= length) s.progress[id]! -= length;
+    }
 
     // 3. Lap completion. One goat enters per tick, so at most one can finish per tick.
-    const gate = s.def.track.length - 1;
-    for (let i = 0; i < s.track.length; i++) {
+    const gate = length - 1;
+    for (let i = 0; i < s.track.length && !s.rush; i++) {
       const id = s.track[i]!;
       if (s.progress[id] !== gate) continue;
       const unit = s.def.goats[id]!.unit;
@@ -280,9 +315,9 @@ export function advance(s: GameState, out: Sink): void {
   if (anyFull) settleFull(s, out);
   settleExtinction(s, out);
 
-  // 7. Entry. Everybody just moved, so the entry station is always free. A goat
+  // 7. Entry. Outside the rush, everybody just moved, so the entry station is always free. A goat
   // bites as it steps on; otherwise it would never bite at the first station.
-  if (s.pending.length) {
+  if (s.pending.length && canEnter(s)) {
     const id = s.pending.shift()!;
     s.track.push(id);
     s.where[id] = Where.Track;
@@ -293,8 +328,9 @@ export function advance(s: GameState, out: Sink): void {
   }
   settleUnlocks(s, out);
 
-  // 8. Win, then the stall safety net.
+  // 8. Win, then the rush, then the stall safety net.
   settleWin(s, out);
+  settleRush(s, out);
   if (s.status === 'playing' && !s.track.length && !s.pending.length && isStalled(s)) lose(s, 'stall', out);
 }
 
@@ -304,10 +340,8 @@ export function step(s: GameState): SimEvent[] {
   return events;
 }
 
-/** Puts a unit in the entry queue. The caller has already checked that it may go. */
-export function sendUnit(s: GameState, goat: number, out: Sink): void {
-  const unit = s.def.goats[goat]!.unit;
-  const from = s.where[goat] as Where;
+/** Moves a unit from its lane or the pen into the entry queue. */
+function board(s: GameState, unit: readonly number[], from: Where, out: Sink): void {
   detach(s, unit, out);
   for (const id of unit) {
     reveal(s, id, out);
@@ -317,13 +351,19 @@ export function sendUnit(s: GameState, goat: number, out: Sink): void {
     s.pending.push(id);
     out?.push({ type: 'GoatSent', goatId: id, from });
   }
+  s.sendBites[unit[0]!] = 0;
+}
+
+/** Sends a unit. The caller has already checked that it may go. */
+export function sendUnit(s: GameState, goat: number, out: Sink): void {
+  const { unit } = s.def.goats[goat]!;
+  board(s, unit, s.where[goat] as Where, out);
   for (let id = 0; id < s.stubborn.length; id++) {
     const knots = s.stubborn[id]!;
     if (knots === 0) continue;
     s.stubborn[id] = Math.max(0, knots - unit.length);
     if (s.stubborn[id] === 0) out?.push({ type: 'StubbornReleased', goatId: id });
   }
-  s.sendBites[unit[0]!] = 0;
   s.sends++;
 }
 
@@ -360,6 +400,7 @@ export function applyAction(s: GameState, action: Action): ActionResult {
     return { ok: true, events: out };
   }
   if (s.status !== 'playing') return { ok: false, reason: 'over' };
+  if (s.rush) return { ok: false, reason: 'rush' };
 
   switch (action.type) {
     case 'send': {
@@ -401,6 +442,7 @@ export function applyAction(s: GameState, action: Action): ActionResult {
       settleExtinction(s, out);
       settleUnlocks(s, out);
       settleWin(s, out);
+      settleRush(s, out);
       break;
     }
   }

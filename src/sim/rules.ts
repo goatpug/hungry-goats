@@ -66,6 +66,18 @@ export function sendBlocker(s: GameState, goat: number): 'notSendable' | 'stubbo
 export const hasRoom = (s: GameState, size: number): boolean =>
   s.track.length + s.pending.length + size <= s.def.trackCap;
 
+/** A roster smaller than this many full tracks would spend most of the level rushing. */
+const RUSH_MIN_TRACKS = 2;
+
+/** §8.4: true once everybody left would fit on the track together. */
+export function rushDue(s: GameState): boolean {
+  const { goats, trackCap } = s.def;
+  if (s.rush || goats.length < trackCap * RUSH_MIN_TRACKS) return false;
+  let left = 0;
+  for (const where of s.where) if (where !== Where.Gone && ++left > trackCap) return false;
+  return left > 0;
+}
+
 export function freeSlots(s: GameState): number {
   let free = 0;
   for (let i = 0; i < s.pen.length; i++) if (s.pen[i]! < 0 && !s.locked[i]) free++;

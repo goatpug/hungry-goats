@@ -53,6 +53,8 @@ export function openSettings(app: App, options: { onClose?: () => void; onReset?
           run: () => {
             const fresh = freshSave();
             app.save.stars = fresh.stars;
+            app.save.skipped = fresh.skipped;
+            app.save.baleBites = fresh.baleBites;
             app.save.boosters = fresh.boosters;
             app.save.seen = fresh.seen;
             app.persist();

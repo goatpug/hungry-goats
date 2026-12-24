@@ -1,5 +1,5 @@
 import { bleaterFor } from '../audio/voices';
-import { recordWin } from '../persist';
+import { bitesToBale, countBite, recordWin } from '../persist';
 import type { Booster, SaveData } from '../persist';
 import { BoardRenderer } from '../render/board';
 import { hasRoom } from '../sim/rules';
@@ -7,7 +7,7 @@ import { reviveCost, starsFor } from '../sim/sim';
 import type { Action, Level, Rejection, SimEvent } from '../sim/types';
 import { Where } from '../sim/types';
 import type { App, Screen } from './app';
-import { BOOSTER_INFO, BoostersView } from './boosters';
+import { BOOSTER_INFO, BoostersView, aBooster } from './boosters';
 import { showNewCards } from './cards';
 import { dialogOpen, openDialog } from './dialog';
 import type { Dialog } from './dialog';
@@ -29,6 +29,8 @@ export interface GameConfig {
   /** Played from the review page: nothing is saved. */
   preview?: boolean;
   next: (() => void) | null;
+  /** Moves on without winning. Null when it's already beaten or there's nothing after it. */
+  skip: (() => void) | null;
   replay(): void;
   quit(): void;
   finished?(won: boolean): void;
@@ -37,6 +39,11 @@ export interface GameConfig {
 const PEN_KEYS = 'qwertyu';
 const WIN_PAUSE = 1250;
 const LOSE_PAUSE = 450;
+/** §8.4. A gentler zoom for anyone who asked for less motion. */
+const RUSH_SPEED = 1.6;
+const RUSH_SPEED_REDUCED = 1.2;
+/** A beat at the gate before they bolt. */
+const RUSH_WINDUP = 600;
 
 export class GameScreen implements Screen {
   readonly root: HTMLElement;
@@ -51,6 +58,7 @@ export class GameScreen implements Screen {
   private readonly bar: HTMLElement;
   private readonly percent: HTMLElement;
   private readonly loopCount: HTMLElement;
+  private readonly baleCount: HTMLElement;
   private readonly cleanup: (() => void)[] = [];
   private readonly timers: number[] = [];
   private pauseDialog: Dialog | null = null;
@@ -61,6 +69,7 @@ export class GameScreen implements Screen {
    * without this the bought slot fills before anybody could react.
    */
   private held = false;
+  private windingUp = false;
   private frame = 0;
   private last = 0;
   private dead = false;
@@ -99,7 +108,7 @@ export class GameScreen implements Screen {
         <div class="controls">
           <div class="pen-row"><span class="pen-name">PEN</span><span class="loop-count"></span><div class="pen"></div></div>
           <div class="lanes"></div>
-          <div class="boosters"></div>
+          <div class="booster-row"><span class="bale-count" hidden></span><div class="boosters"></div></div>
         </div>
         <div class="toast" role="status"></div>
       </main>`);
@@ -108,6 +117,7 @@ export class GameScreen implements Screen {
     this.bar = find(this.root, '.meter i');
     this.percent = find(this.root, '.meter b');
     this.loopCount = find(this.root, '.loop-count');
+    this.baleCount = find(this.root, '.bale-count');
     this.pen = new PenView(find(this.root, '.pen'));
     this.lanes = new LanesView(find(this.root, '.lanes'), s.lanes.length);
     this.meadow = new Meadow(find(this.root, '.meadow'), s.def.goats.length);
@@ -131,7 +141,9 @@ export class GameScreen implements Screen {
     this.listen(scheme, 'change', () => this.renderer.resize());
     this.listen(document, 'keydown', (event) => this.onKey(event as KeyboardEvent));
     this.listen(document, 'visibilitychange', () => {
-      if (document.hidden && !dialogOpen()) this.pause();
+      if (!document.hidden) return;
+      this.app.persist(); // bites towards the next hay bale
+      if (!dialogOpen()) this.pause();
     });
     this.listen(canvas, 'pointermove', (event) => this.aimAt(event as PointerEvent));
     this.listen(canvas, 'pointerdown', (event) => this.aimAt(event as PointerEvent));
@@ -171,6 +183,7 @@ export class GameScreen implements Screen {
 
   destroy(): void {
     this.dead = true;
+    this.app.persist(); // bites towards the next hay bale
     cancelAnimationFrame(this.frame);
     for (const timer of this.timers) clearTimeout(timer);
     for (const undo of this.cleanup) undo();
@@ -185,7 +198,9 @@ export class GameScreen implements Screen {
   }
 
   private get tickMs(): number {
-    return this.session.state.def.tickMs / this.app.save.settings.speed;
+    const { def, rush } = this.session.state;
+    const zoom = !rush ? 1 : this.app.reducedMotion ? RUSH_SPEED_REDUCED : RUSH_SPEED;
+    return def.tickMs / this.app.save.settings.speed / zoom;
   }
 
   private get running(): boolean {
@@ -196,7 +211,7 @@ export class GameScreen implements Screen {
     if (this.dead) return;
     const elapsed = now - this.last;
     this.last = now;
-    if (this.running && !this.held) this.session.advance(elapsed, this.tickMs);
+    if (this.running && !this.held && !this.windingUp) this.session.advance(elapsed, this.tickMs);
     this.renderer.draw(now, this.session.progress(this.tickMs));
     this.frame = requestAnimationFrame(this.loop);
   };
@@ -249,8 +264,13 @@ export class GameScreen implements Screen {
     this.refresh();
 
     let sent = false;
+    let topUp: Booster | null = null;
     for (const event of events) {
       switch (event.type) {
+        case 'RushStarted':
+          this.onRush();
+          sent = true; // the rush does its own bleating
+          break;
         case 'GoatSent':
           if (!sent) {
             // Only a little pitch spread: more would blur the three voices into each other.
@@ -261,6 +281,7 @@ export class GameScreen implements Screen {
           break;
         case 'Bite':
           app.audio.play('crunch', 0.8 + event.food * 0.035);
+          if (!this.config.preview) topUp = countBite(app.save) ?? topUp;
           break;
         case 'CellBombed':
           break;
@@ -294,6 +315,38 @@ export class GameScreen implements Screen {
           break;
       }
     }
+    this.showBaleCount();
+    if (topUp) this.onTopUp(topUp);
+  }
+
+  /** Everybody left piles on, and everybody has something to say about it. */
+  private onRush(): void {
+    this.root.classList.add('rushing');
+    this.windingUp = true;
+    this.later(RUSH_WINDUP, () => (this.windingUp = false));
+    // On the empty lanes, so it doesn't cover the finish.
+    find(this.root, '.lanes').append(element('<div class="rush-sign" role="status">Last goats!<br>Everybody on!</div>'));
+    const { def, where } = this.session.state;
+    def.goats
+      .filter((goat) => where[goat.id] !== Where.Gone)
+      .forEach((goat, i) => {
+        const bleat = (): void => this.app.audio.play('bleat', 0.95 + i * 0.05, 1, bleaterFor(def.id, goat));
+        this.later(i * 140, bleat);
+      });
+  }
+
+  private onTopUp(prize: Booster): void {
+    this.app.persist();
+    this.refresh();
+    this.app.audio.play('unlock');
+    this.toast(`The goats found ${aBooster(prize)}!`);
+    pulse(this.root.querySelector(`[data-booster="${prize}"]`), 'land');
+  }
+
+  private showBaleCount(): void {
+    const bites = this.config.preview ? null : bitesToBale(this.app.save);
+    this.baleCount.hidden = bites === null;
+    this.baleCount.textContent = bites === null ? '' : `NEXT HAY BALE IN ${bites} BITE${bites === 1 ? '' : 'S'}`;
   }
 
   private toMeadow(from: { x: number; y: number } | null): void {
@@ -336,7 +389,8 @@ export class GameScreen implements Screen {
     const s = this.session.state;
     this.pen.update(s);
     this.lanes.update(s);
-    this.boosters.update(this.stock, this.aiming ? 'bomb' : null);
+    this.boosters.update(this.stock, this.aiming ? 'bomb' : null, s.rush);
+    this.showBaleCount();
     const looping = s.track.length + s.pending.length;
     this.loopCount.textContent = `ON THE LOOP ${looping}/${s.def.trackCap}`;
     this.loopCount.classList.toggle('full', looping >= s.def.trackCap);
@@ -372,7 +426,7 @@ export class GameScreen implements Screen {
       this.setAiming(false);
       return;
     }
-    if (!this.running || this.stock[key] <= 0 || this.session.state.status !== 'playing') return;
+    if (!this.running || this.stock[key] <= 0 || this.session.state.status !== 'playing' || this.session.state.rush) return;
     if (key === 'bomb') {
       this.setAiming(true);
     } else if (key === 'whistle') {
@@ -478,7 +532,7 @@ export class GameScreen implements Screen {
     }
     const lose = (): void => {
       config.finished?.(false);
-      showLose(app, s, { retry: config.replay, quit: config.quit });
+      showLose(app, s, { retry: config.replay, skip: config.skip, quit: config.quit });
     };
     this.later(LOSE_PAUSE, () => {
       const cost = reviveCost(s);
@@ -532,6 +586,7 @@ export class GameScreen implements Screen {
         { label: 'Resume', kind: 'primary', run: closed() },
         { label: 'Restart', run: closed(this.config.replay) },
         { label: 'Settings', run: closed(() => openSettings(this.app, { onClose: () => this.pause() })) },
+        ...(this.config.skip ? [{ label: 'Skip picture', run: closed(this.config.skip) }] : []),
         { label: 'Quit', run: closed(this.config.quit) },
       ],
     });

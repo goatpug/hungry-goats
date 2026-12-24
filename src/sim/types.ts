@@ -107,6 +107,8 @@ export interface GameState {
   overflow: number;
   /** A revive interrupted a tick, which the next step finishes. */
   resume: boolean;
+  /** The last goats are all aboard and lap until the picture is gone (§8.4). */
+  rush: boolean;
   cells: Uint8Array;
   /** Cached exposed cell for each station, -1 if the line is clear. */
   exposed: Int16Array;
@@ -153,10 +155,11 @@ export type SimEvent =
   | { type: 'MysteryRevealed'; goatId: number }
   | { type: 'StubbornReleased'; goatId: number }
   | { type: 'PenSlotUnlocked'; slot: number }
+  | { type: 'RushStarted' }
   | { type: 'Won' }
   | { type: 'Lost'; reason: LossReason };
 
-export type Rejection = 'over' | 'trackFull' | 'notSendable' | 'stubborn' | 'nothingThere';
+export type Rejection = 'over' | 'trackFull' | 'notSendable' | 'stubborn' | 'nothingThere' | 'rush';
 
 export type ActionResult = { ok: true; events: SimEvent[] } | { ok: false; reason: Rejection };
 

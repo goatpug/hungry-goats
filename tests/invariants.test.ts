@@ -22,7 +22,9 @@ function broken(s: GameState): string[] {
     if (s.exposed[i] !== firstSolid(s.cells, station.line)) problems.push(`exposed cache wrong at ${i}`);
   });
   if (s.track.length + s.pending.length > s.def.trackCap) problems.push('over track capacity');
-  for (let i = 1; i < s.track.length; i++) {
+  // Nobody's lap ends in the rush, so the front goat comes round behind the back one.
+  if (s.rush && (s.lanes.flat().length || s.pen.some((id) => id >= 0))) problems.push('somebody missed the rush');
+  for (let i = 1; i < s.track.length && !s.rush; i++) {
     if (s.progress[s.track[i - 1]!]! <= s.progress[s.track[i]!]!) problems.push('track out of order');
   }
 
@@ -56,6 +58,7 @@ describe('random play keeps the state honest', () => {
         let action: Action | null = null;
         const roll = rng();
         if (s.status === 'lost') {
+          expect(s.rush).toBe(false);
           if (reviveCost(s) <= 0 || roll < 0.3) break;
           action = { type: 'revive' };
         } else if (roll < 0.25) {
@@ -74,6 +77,12 @@ describe('random play keeps the state honest', () => {
         // An overflow stops mid-tick on purpose, so only check settled states.
         if (s.status === 'playing') expect(broken(s)).toEqual([]);
       }
+      // §8.4: a rush can't be lost, and it always finishes.
+      for (let i = 0; s.rush && s.status === 'playing' && i < 5000; i++) {
+        step(s);
+        if (s.status === 'playing') expect(broken(s)).toEqual([]);
+      }
+      if (s.rush) expect(s.status).toBe('won');
       const replayed = runReplay(level, { levelId: level.id, ticks: s.tick, entries });
       expect(stateHash(replayed)).toBe(stateHash(s));
     }

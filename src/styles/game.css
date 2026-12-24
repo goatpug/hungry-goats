@@ -106,6 +106,10 @@
 }
 .banner.show { opacity: 1; }
 
+.rushing .board canvas { border-radius: 18px; box-shadow: 0 0 0 3px var(--accent), 0 0 26px 6px var(--accent); }
+.rushing:not(.won) .board canvas { animation: rush-glow 0.7s ease-in-out infinite; }
+@keyframes rush-glow { 50% { box-shadow: 0 0 0 3px var(--accent), 0 0 10px 2px var(--accent); } }
+
 .controls { grid-area: controls; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
 .pen-row { position: relative; }
@@ -175,7 +179,20 @@
 @keyframes amber { 50% { background: #ffb000; } }
 @keyframes wobble { 25% { transform: rotate(0.6deg); } 75% { transform: rotate(-0.6deg); } }
 
-.lanes { display: grid; grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); gap: 5px; }
+.lanes { position: relative; display: grid; grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); gap: 5px; }
+.rush-sign {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  font: 400 24px / 1.2 var(--display);
+  text-align: center;
+  color: #33241a;
+  background: var(--accent);
+  border-radius: 12px;
+  pointer-events: none;
+}
 .lane {
   position: relative;
   display: grid;
@@ -300,6 +317,19 @@
 @keyframes flap-left { to { transform: rotateY(-115deg) translateY(-10px); opacity: 0; } }
 @keyframes flap-right { to { transform: rotateY(115deg) translateY(-10px); opacity: 0; } }
 
+.booster-row { position: relative; }
+.bale-count {
+  position: absolute;
+  top: -7px;
+  right: 10px;
+  z-index: 2;
+  padding: 0 5px;
+  font-size: 9px;
+  color: #fff8e7;
+  background: var(--fence);
+  border-radius: 4px;
+  pointer-events: none;
+}
 .boosters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .booster {
   display: flex;
@@ -315,17 +345,19 @@
 }
 .booster .ico { width: 22px; height: 22px; }
 .booster:disabled { opacity: 0.45; }
+.booster.land { animation: land 0.32s ease-out; }
 .booster.armed { background: var(--accent); color: var(--accent-ink); }
 
 .toast {
-  position: absolute;
-  bottom: 70px;
-  left: 50%;
+  grid-area: meadow;
+  place-self: center;
   z-index: 5;
-  padding: 8px 14px;
+  padding: 4px 14px;
+  font-size: 14px;
+  white-space: nowrap;
   background: var(--panel);
   border-radius: 12px;
-  transform: translateX(-50%);
+  pointer-events: none;
 }
 .toast:empty { display: none; }
 .tip {
@@ -359,6 +391,7 @@
   .flaps { height: 52px; }
   .goat.big .body { width: 30px; height: 30px; }
   .controls { gap: 3px; }
+  .bale-count { top: -8px; }
 }
 
 @media (orientation: landscape) and (min-width: 560px) {

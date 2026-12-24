@@ -100,7 +100,7 @@ When a goat **arrives** at a side station:
   5. **Full check:** any goat (or group whose members are all full) with appetite 0 leaves the track.
   6. **Extinction check** (§8.2).
   7. **Entry:** if the station after the gate is free and the track has room, move the oldest pending entry onto it. Groups enter one member per tick (§9.1).
-  8. **Win check.**
+  8. **Win check**, then the **rush check** (§8.4).
 - The renderer interpolates between ticks so motion looks smooth.
 
 ### 4.5 Sending goats
@@ -171,6 +171,16 @@ Lane goats that leave this way do a little hop and vanish, and the lane shifts f
 ### 8.3 Budget invariant
 For every food `f`: `sum(appetite of f-goats) ≥ cells(f) + wrappedCells(f)`, where wrapped cells count twice in total. Same for cans and Junkyard Goats. The generator defaults to **exact** equality, which is the tightest and most interesting. Hand-authored levels may add slack. The level validator must enforce this.
 
+### 8.4 The rush (the zoomy finish)
+When the goats not yet full (lanes, pen, pending and track together) number **at most `trackCap`**:
+- Everybody still waiting is revealed, untied and boards at once.
+- Laps don't end: a goat reaching the gate keeps going. Nobody can reach the pen, so **a rush can't be lost**.
+- Player actions are refused, hay bales included.
+- The goats wait a beat (0.6 s), then the renderer runs the clock at **1.6×** (1.2× with reduced motion), about 23 stations a second. The tick rules don't change.
+- The board glows, every goat bleats, and a sign over the empty lanes says "Last goats! Everybody on!"
+
+Levels with fewer than `2 × trackCap` goats never rush, because they would do little else. That covers the first three.
+
 ---
 
 ## 9. Special mechanics
@@ -223,6 +233,7 @@ Introduce each one with a one-screen tutorial card the first time it appears, wi
 | 💥 **Hay Bomb** | Tap a cell: clears a 3×3 area (food, wrapped and cans; not rocks). | Surplus is handled by extinction (§8.2). |
 
 - Economy: start with 2 of each. Earn 1 random booster the first time you 3-star a level. **No monetization, no lives, no timers, no ads.** This is a cozy game.
+- **Top-ups:** while the player has fewer of any hay bale than they started with, every 120 bites earns one back, the emptiest kind first. Bites count in lost levels too, and carry over between levels. Top-ups stop at the starting stock, so there's nothing to farm.
 - Using any booster caps the level at 2★.
 
 ---
@@ -485,7 +496,7 @@ Builds `src/levels/order.json` from the approved pool, using a curve template in
 **Output and ids**
 - Baked levels go to `src/levels/packs/pack-NN.json` in packs of 50, lazy-loaded with dynamic `import()` so the initial bundle stays small.
 - Ids are stable: `h-wedding-cake` for hand-drawn, `t-1f4e7-s16-v3` for traced (codepoint, size, variant).
-- **Progress is keyed by level id, not position.** Store the set of completed ids and their stars. The unlocked level is the first incomplete one in `order.json`. That way reordering or inserting levels later never wipes anyone's progress.
+- **Progress is keyed by level id, not position.** Store the set of completed ids and their stars. The unlocked level is the first one in `order.json` that is neither completed nor skipped. That way reordering or inserting levels later never wipes anyone's progress.
 
 #### 13.6.7 Factory module layout
 ```
@@ -540,6 +551,7 @@ src/factory-review/ # dev-only review page
 3. **Gameplay** (above). Pause menu: resume, restart, settings, quit.
 4. **Win:** stars pop in, the last goat burps, caption, "Peak pen chaos" stat, Next / Replay.
 5. **Lose:** the pen spills over, flavor line, Retry (one tap, no friction).
+   - **Skip picture**, here and in the pause menu, opens the next level. It shows only on unbeaten levels with one after them. A skipped level stays open on the map, marked "Skipped", until it's beaten.
 6. **Settings:** sound, music, game speed (0.75× / 1× / 1.5×), colorblind mode, reduced motion, reset progress (with confirmation).
 7. **Credits:** includes the emoji set attribution.
 
@@ -601,13 +613,13 @@ tests/
 
 ### 15.3 Simulation contract
 - `step(state)` advances **one tick** and returns `SimEvent[]`, for example:
-  `GoatEntered{goatId}`, `GoatMoved` (implicit, can be omitted), `Bite{goatId, cell, unwrapped?}`, `GoatFull{goatId}`, `GoatToPen{goatId, slot}`, `GoatSatisfiedByExtinction{goatId}`, `MysteryRevealed{goatId}`, `PenSlotUnlocked{slot}`, `Won`, `Lost{reason}`.
+  `GoatEntered{goatId}`, `GoatMoved` (implicit, can be omitted), `Bite{goatId, cell, unwrapped?}`, `GoatFull{goatId}`, `GoatToPen{goatId, slot}`, `GoatSatisfiedByExtinction{goatId}`, `MysteryRevealed{goatId}`, `PenSlotUnlocked{slot}`, `RushStarted`, `Won`, `Lost{reason}`.
 - The renderer **never** changes state. It plays animations from events and interpolates goat positions using `(tickProgress = accumulator / tickMs)`.
 - The main loop uses `requestAnimationFrame` with a fixed-timestep accumulator. Clamp large frame gaps (backgrounded tab) to avoid running thousands of ticks at once, or pause automatically on `visibilitychange`.
 - **Replays:** record `{tick, action}[]`. The same level + the same replay must produce the same end state. Use this in tests and attach it to bug reports (a debug key copies the replay JSON).
 
 ### 15.4 Persistence
-`localStorage` key `hungry-goats:v1` → `{ stars: {levelId: n}, boosters: {...}, settings: {...} }`. Wrap every access in try/catch. The game must run fine if storage is missing or throws (private mode); it just won't remember progress. A level counts as completed if it has a stars entry, and the unlocked level is derived from `order.json` (§13.6.6), never stored as a position.
+`localStorage` key `hungry-goats:v1` → `{ stars: {levelId: n}, skipped: [levelId], boosters: {...}, baleBites: n, settings: {...} }`. Wrap every access in try/catch. The game must run fine if storage is missing or throws (private mode); it just won't remember progress. A level counts as completed if it has a stars entry, and the unlocked level is derived from `order.json` (§13.6.6), never stored as a position.
 
 ---
 
@@ -631,7 +643,8 @@ tests/
 16. Stubborn counter decrements on any send and blocks sending until 0.
 17. Win fires when no edible cells remain, with rocks ignored.
 18. Determinism: the same level + replay → identical final state hash, run twice.
-19. Every shipped level passes `validateLevel` and the greedy bot wins it at its `penSlots`.
+19. Rush: starts when the goats left fit on the track, never fills the pen, always ends in a win.
+20. Every shipped level passes `validateLevel` and the greedy bot wins it at its `penSlots`.
 
 ---
 

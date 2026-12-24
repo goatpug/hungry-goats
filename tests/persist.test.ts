@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { freshSave, loadSave, parseSave, recordWin, unlockedIndex, writeSave } from '../src/persist';
+import { BALE_EVERY, bitesToBale, countBite, freshSave, loadSave, parseSave, recordWin, skipLevel, unlockedIndex, writeSave } from '../src/persist';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -31,6 +31,35 @@ describe('persistence', () => {
     expect(recordWin(save, 'a', 3)).toBeNull();
     recordWin(save, 'a', 1);
     expect(save.stars.a).toBe(3);
+  });
+
+  it('tops up spent hay bales, and never past the starting stock', () => {
+    const save = freshSave();
+    const chew = (bites: number) => Array.from({ length: bites }, () => countBite(save, () => 0)).filter(Boolean);
+    expect(bitesToBale(save)).toBeNull();
+    expect(chew(BALE_EVERY * 3)).toEqual([]);
+    save.boosters = { slot: 1, whistle: 5, bomb: 0 };
+    expect(bitesToBale(save)).toBe(BALE_EVERY);
+    expect(chew(BALE_EVERY - 1)).toEqual([]);
+    expect(parseSave(JSON.stringify(save)).baleBites).toBe(BALE_EVERY - 1);
+    expect(chew(1)).toEqual(['bomb']); // the emptiest first
+    expect(chew(BALE_EVERY * 10)).toHaveLength(2);
+    expect(save.boosters).toEqual({ slot: 2, whistle: 5, bomb: 2 });
+  });
+
+  it('skipping opens the next level until the skipped one is beaten', () => {
+    const save = freshSave();
+    const order = ['a', 'b', 'c'].map((id) => ({ id }));
+    skipLevel(save, 'a');
+    skipLevel(save, 'a');
+    expect(save.skipped).toEqual(['a']);
+    expect(unlockedIndex(save, order)).toBe(1);
+    expect(parseSave(JSON.stringify(save)).skipped).toEqual(['a']);
+    recordWin(save, 'a', 1);
+    expect(save.skipped).toEqual([]);
+    expect(unlockedIndex(save, order)).toBe(1);
+    skipLevel(save, 'a'); // already beaten
+    expect(save.skipped).toEqual([]);
   });
 
   it('keeps progress when levels are inserted or reordered', () => {

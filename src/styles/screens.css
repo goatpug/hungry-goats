@@ -65,6 +65,7 @@
 .node.hard { border-color: var(--danger); }
 .node.milestone { width: 72px; height: 72px; margin: -36px; border-width: 7px; }
 .node.current { background: var(--accent); color: var(--accent-ink); animation: breathe 1.4s ease-in-out infinite; }
+.node.skipped { border-style: dashed; }
 .node.locked { background: var(--lane); }
 .node .sleeper { width: 34px; height: 34px; transform: rotate(-70deg); }
 .node .sleep { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; }
@@ -81,6 +82,7 @@
   pointer-events: none;
 }
 .node-name em { display: block; font-size: 11px; font-style: normal; font-weight: 800; color: var(--danger); }
+.node-name small { display: block; font-size: 11px; color: var(--muted); }
 .label-left .node-name { right: 100%; padding-right: 10px; text-align: right; }
 .label-right .node-name { left: 100%; padding-left: 10px; text-align: left; }
 .all-done { position: absolute; bottom: 0; left: 16px; right: 16px; text-align: center; }

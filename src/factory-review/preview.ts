@@ -18,6 +18,7 @@ export async function startPreview(app: App, id: string): Promise<void> {
         position: -1,
         preview: true,
         next: null,
+        skip: null,
         replay: play,
         quit: () => tell('close'),
         finished: () => tell('finished'),

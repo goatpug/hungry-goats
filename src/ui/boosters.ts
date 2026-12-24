@@ -9,6 +9,9 @@ export const BOOSTER_INFO: Record<Booster, { name: string; short: string; icon: 
   bomb: { name: 'Hay Bomb', short: 'Bomb', icon: 'bomb' },
 };
 
+/** "an Extra Pen Slot", "a Hay Bomb". */
+export const aBooster = (key: Booster): string => `${key === 'slot' ? 'an' : 'a'} ${BOOSTER_INFO[key].name}`;
+
 export class BoostersView {
   private readonly buttons = new Map<Booster, HTMLButtonElement>();
 
@@ -24,10 +27,10 @@ export class BoostersView {
     }
   }
 
-  update(stock: SaveData['boosters'], armed: Booster | null): void {
+  update(stock: SaveData['boosters'], armed: Booster | null, locked: boolean): void {
     for (const [key, button] of this.buttons) {
       setHtml(find(button, 'b'), `×${stock[key]}`);
-      button.disabled = stock[key] <= 0;
+      button.disabled = locked || stock[key] <= 0;
       button.classList.toggle('armed', armed === key);
       button.setAttribute('aria-label', `${BOOSTER_INFO[key].name}, ${stock[key]} left`);
     }

@@ -3,6 +3,7 @@ import './styles/base.css';
 import './styles/game.css';
 import './styles/screens.css';
 import { ORDER, loadLevel } from './levels';
+import { skipLevel } from './persist';
 import { loadArt } from './render/assets';
 import type { Level } from './sim/types';
 import { App } from './ui/app';
@@ -55,12 +56,19 @@ async function playLevel(position: number): Promise<void> {
   }
   if (navigation !== app.navigation) return; // they went somewhere else meanwhile
 
+  const next = position + 1 < ORDER.length ? (): void => void playLevel(position + 1) : null;
+  const skip = (): void => {
+    skipLevel(app.save, entry.id);
+    app.persist();
+    next?.();
+  };
   const screen = new GameScreen(app, {
     level,
     position,
     hard: entry.hard,
     milestone: entry.milestone,
-    next: position + 1 < ORDER.length ? () => void playLevel(position + 1) : null,
+    next,
+    skip: next && !app.save.stars[entry.id] ? skip : null,
     replay: () => void playLevel(position),
     quit: showSelect,
   });

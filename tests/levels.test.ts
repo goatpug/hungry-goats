@@ -20,7 +20,7 @@ for (const { pack } of order) {
 }
 const levels = order.map(({ id, pack }) => packs.get(pack)!.find((level) => level.id === id)!);
 
-describe('§16.19 every shipped level', () => {
+describe('§16.20 every shipped level', () => {
   it.each(levels.map((level) => [level.id, level] as const))('%s is valid and bot-winnable', (_id, level) => {
     expect(validateLevel(level)).toEqual([]);
     const result = playGreedy(level);

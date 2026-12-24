@@ -1,7 +1,7 @@
 import type { Booster } from '../persist';
 import type { GameState, Level } from '../sim/types';
 import type { App } from './app';
-import { BOOSTER_INFO } from './boosters';
+import { BOOSTER_INFO, aBooster } from './boosters';
 import { openDialog } from './dialog';
 import { icon, rich } from './html';
 
@@ -25,7 +25,7 @@ export function showWin(app: App, level: Level, s: GameState, info: WinInfo): vo
         ? `For three stars, keep the pen at ${s.def.penSlots - 2} or fewer.`
         : 'Immaculate grazing.';
   const prize = info.prize
-    ? `<p class="prize">${icon(BOOSTER_INFO[info.prize].icon)} You earned ${BOOSTER_INFO[info.prize].name === 'Extra Pen Slot' ? 'an' : 'a'} ${BOOSTER_INFO[info.prize].name}</p>`
+    ? `<p class="prize">${icon(BOOSTER_INFO[info.prize].icon)} You earned ${aBooster(info.prize)}</p>`
     : '';
   openDialog(app, {
     title: rich(level.name),
@@ -48,7 +48,7 @@ export function showWin(app: App, level: Level, s: GameState, info: WinInfo): vo
   });
 }
 
-export function showLose(app: App, s: GameState, actions: { retry(): void; quit(): void }): void {
+export function showLose(app: App, s: GameState, actions: { retry(): void; skip: (() => void) | null; quit(): void }): void {
   const overflowed = s.lossReason === 'penOverflow';
   const spill = [0, 1, 2, 3, 4].map((n) => `<span class="spilled" style="--n:${n}">${icon('goat')}</span>`).join('');
   openDialog(app, {
@@ -66,6 +66,7 @@ export function showLose(app: App, s: GameState, actions: { retry(): void; quit(
       }</p>`,
     buttons: [
       { label: 'Retry', kind: 'primary', run: actions.retry },
+      ...(actions.skip ? [{ label: 'Skip picture', run: actions.skip }] : []),
       { label: 'Pasture', run: actions.quit },
     ],
     dismiss: actions.quit,

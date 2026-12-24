@@ -25,22 +25,27 @@ export function selectScreen(
   const nodes = ORDER.map((entry, i) => {
     const stars = save.stars[entry.id] ?? 0;
     // A finished level stays open even if one has since been inserted ahead of it.
-    const open = !!stars || i === unlocked;
+    const skipped = save.skipped.includes(entry.id);
+    const open = !!stars || skipped || i === unlocked;
     const x = xAt(i);
     const classes = ['node', open ? 'open' : 'locked'];
     if (i === unlocked) classes.push('current');
+    if (skipped) classes.push('skipped');
     if (entry.hard) classes.push('hard');
     if (entry.milestone) classes.push('milestone');
     classes.push(x > 0 ? 'label-left' : 'label-right');
     const face = open ? `<b>${i + 1}</b>` : `${icon('goat', 'sleeper')}${icon('zzz', 'sleep')}`;
     const won = stars ? `<span class="node-stars">${icon('star').repeat(stars)}</span>` : '';
-    const label = `Level ${i + 1}, ${entry.name}${open ? (stars ? `, ${stars} stars` : '') : ', locked'}`;
+    const label = `Level ${i + 1}, ${entry.name}${open ? (stars ? `, ${stars} stars` : skipped ? ', skipped' : '') : ', locked'}`;
     const name = open ? rich(entry.name) : 'zzz';
     return `<button class="${classes.join(' ')}" data-level="${i}" style="--x:${x}px;--y:${yAt(i)}px" aria-label="${esc(label)}" ${open ? '' : 'disabled'}>
-      ${face}${won}<span class="node-name">${name}${open && entry.hard ? '<em>Hard Level!</em>' : ''}</span>
+      ${face}${won}<span class="node-name">${name}${open && entry.hard ? '<em>Hard Level!</em>' : ''}${skipped ? '<small>Skipped</small>' : ''}</span>
     </button>`;
   });
 
+  const finale = ORDER.every(({ id }) => save.stars[id])
+    ? 'Every snack has been eaten. The goats are looking at you now.'
+    : 'You skipped a few pictures. The goats have not forgotten.';
   const height = yAt(ORDER.length - 1) + 90;
   const total = Object.values(save.stars).reduce((sum, n) => sum + n, 0);
   const root = element(`
@@ -55,7 +60,7 @@ export function selectScreen(
         <div class="trail-inner" style="height:${height}px">
           <svg viewBox="-180 0 360 ${height}" width="360" height="${height}" aria-hidden="true"><path d="${path}"/></svg>
           ${nodes.join('')}
-          ${unlocked === ORDER.length ? '<p class="all-done">Every snack has been eaten. The goats are looking at you now.</p>' : ''}
+          ${unlocked === ORDER.length ? `<p class="all-done">${finale}</p>` : ''}
         </div>
       </div>
     </main>`);
