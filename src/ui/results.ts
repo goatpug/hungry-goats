@@ -14,6 +14,9 @@ export interface WinInfo {
   quit(): void;
 }
 
+/** One win in this many, it is not a burp. */
+const NOT_A_BURP_ODDS = 50;
+
 export function showWin(app: App, level: Level, s: GameState, info: WinInfo): void {
   const stars = [1, 2, 3]
     .map((n) => `<span class="star ${n <= info.stars ? 'won' : ''}" style="--n:${n}">${icon('star')}</span>`)
@@ -27,13 +30,14 @@ export function showWin(app: App, level: Level, s: GameState, info: WinInfo): vo
   const prize = info.prize
     ? `<p class="prize">${icon(BOOSTER_INFO[info.prize].icon)} You earned ${aBooster(info.prize)}</p>`
     : '';
+  const notABurp = Math.random() < 1 / NOT_A_BURP_ODDS;
   openDialog(app, {
     title: rich(level.name),
     className: info.milestone ? 'result win milestone' : 'result win',
     body: `
       ${info.milestone ? `<div class="milestone-banner">${icon('trophy')} Milestone devoured ${icon('trophy')}</div>` : ''}
       <div class="stars" role="img" aria-label="${info.stars} of 3 stars">${stars}</div>
-      <div class="last-burp">${icon('goat')}<span>*burp*</span></div>
+      <div class="last-burp ${notABurp ? 'not-a-burp' : ''}">${icon('goat')}<span>${notABurp ? '*not a burp*' : '*burp*'}</span></div>
       <p class="caption">${rich(level.flavor)}</p>
       <p class="stat">Peak pen chaos: <b>${s.penPeak}/${s.def.penSlots}</b></p>
       <p class="hint">${why}</p>
