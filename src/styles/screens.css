@@ -100,8 +100,9 @@
 .milestone-banner { margin-bottom: 8px; font-family: var(--display); }
 .last-burp { position: relative; width: 70px; margin: 4px auto 0; }
 .last-burp .ico { width: 56px; height: 56px; }
-.last-burp span { position: absolute; top: 0; left: 52px; font: italic 800 13px system-ui; animation: burp 0.7s 1s both; }
-@keyframes burp { from { opacity: 0; transform: translateY(8px) scale(0.5); } }
+/* The goat emoji faces left, so the burp goes on the left. The other end is a different noise. */
+.last-burp span { position: absolute; top: 12px; right: 66px; font: italic 800 13px system-ui; transform-origin: right center; animation: burp 0.7s 1s both; }
+@keyframes burp { from { opacity: 0; transform: translateX(10px) scale(0.5); } }
 .caption { font-size: 17px; }
 .prize { color: #2f9e44; }
 
